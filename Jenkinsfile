@@ -65,7 +65,7 @@ pipeline {
                 )]) {
                     sh '''
                         echo $PASSWORD | docker login -u $USERNAME --password-stdin
-                        docker push frank/my-java-app:v1
+                        docker push ekenefranklyn/my-java-app:v1
                         docker logout
                     '''
                 }

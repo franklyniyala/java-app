@@ -52,7 +52,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t frank/my-java-app:v1 .'
+                sh 'docker build -t ekenefranklyn/my-java-app:v1 .'
             }
         }
 

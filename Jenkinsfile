@@ -16,7 +16,7 @@ pipeline {
         stage ('RunSonarCloudAnalysis') {
             steps {
                 withCredentials([string(credentialsId: 'SONAR_TOKEN', variable: 'SONAR_TOKEN')]) {
-                    sh 'mvn clean verify sonar:sonar -Dsonar.login=$SONAR_TOKEN -Dsonar.organization=caleb-org -Dsonar.host.url=https://sonarcloud.io -Dsonar.projectKey=caleb-org_my-java-app'
+                    sh 'mvn clean verify sonar:sonar -Dsonar.login=$SONAR_TOKEN -Dsonar.organization=frank-org -Dsonar.host.url=https://sonarcloud.io -Dsonar.projectKey=frank-org_my-java-app'
                 }
             }
         }
@@ -52,7 +52,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t amcal/my-java-app:v1 .'
+                sh 'docker build -t frank/my-java-app:v1 .'
             }
         }
 
@@ -65,7 +65,7 @@ pipeline {
                 )]) {
                     sh '''
                         echo $PASSWORD | docker login -u $USERNAME --password-stdin
-                        docker push amcal/my-java-app:v1
+                        docker push frank/my-java-app:v1
                         docker logout
                     '''
                 }

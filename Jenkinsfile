@@ -1,22 +1,24 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'maven3'
-        jdk 'jdk17'
-    }
-
     stages {
         stage('Checkout Code') {
             steps {
-                checkout scm
+                git branch: 'main', 
+                url: 'https://github.com/franklyniyala/java-app.git'
             }
         }
         
-        stage ('RunSonarCloudAnalysis') {
+        stage ('Run SonarCloud Analysis') {
             steps {
                 withCredentials([string(credentialsId: 'SONAR_TOKEN', variable: 'SONAR_TOKEN')]) {
-                    sh 'mvn clean verify sonar:sonar -Dsonar.login=$SONAR_TOKEN -Dsonar.organization=frank-org -Dsonar.host.url=https://sonarcloud.io -Dsonar.projectKey=frank-org_my-java-app'
+                    sh '''
+                    mvn clean verify sonar:sonar \
+                    -Dsonar.login=$SONAR_TOKEN \
+                    -Dsonar.projectKey=frank-org_my-java-app \
+                    -Dsonar.organization=frank-org \
+                    -Dsonar.host.url=https://sonarcloud.io \
+                    '''
                 }
             }
         }
@@ -56,7 +58,7 @@ pipeline {
             }
         }
 
-        stage('Push Docker Image') {
+        stage('Login to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'DOCKER_LOGIN',
@@ -65,15 +67,31 @@ pipeline {
                 )]) {
                     sh '''
                         echo $PASSWORD | docker login -u $USERNAME --password-stdin
-                        docker push ekenefranklyn/my-java-app:v1
-                        docker logout
-                    '''
+                        '''
                 }
             }
         }
+        stage('Push Docker Image') {
+            steps  {
+                    sh '''
+                        docker push ekenefranklyn/my-java-app:v1
+                    '''
+                }
+            }
+        stage ('Deploy Application') {
+            steps {
+                sh '''
+                    docker stop my-java-app || true
+                    docker rm my-java-app || true
+                    docker run -d --name my-java-app -p 8081:8080 ekenefranklyn/my-java-app:v1
+                    '''
+            }
+        }
+
+        
     }
 
-    post {
+        post {
         success {
             echo '✅ Build and Docker image-push successful'
         }
@@ -81,5 +99,7 @@ pipeline {
             echo '❌ Build failed. Check the logs for details.'
         }
     }
-
 }
+
+    
+

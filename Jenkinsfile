@@ -15,7 +15,7 @@ pipeline {
                     sh '''
                     mvn clean verify sonar:sonar \
                     -Dsonar.login=$SONAR_TOKEN \
-                    -Dsonar.projectKey=frank-org_my-java-app \
+                    -Dsonar.projectKey=frank-org_java-app \
                     -Dsonar.organization=frank-org \
                     -Dsonar.host.url=https://sonarcloud.io \
                     '''

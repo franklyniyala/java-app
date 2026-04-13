@@ -32,7 +32,7 @@ pipeline {
         stage('Snyk Scan') {
             tools {
                 jdk 'jdk17'
-                maven 'maven3'
+                maven 'maven'
             }
             environment{
                 SNYK_TOKEN = credentials('SNYK_TOKEN')
